@@ -105,8 +105,32 @@ var global = (function(){
         }
         object.registerHandler();
     };
-    
-    
+
+    object.addEvent = function(name, speaker) {
+        if (!object.jsonConfig["events"]) {
+            object.jsonConfig["events"] = {};
+        }
+        var eventId = "event_" + Date.now();
+        while (object.jsonConfig["events"][eventId]) {
+            eventId += "_";
+        }
+        object.jsonConfig["events"][eventId] = {"name": name, "speaker": speaker};
+
+        var newEvent = jQuery('#copyableEvent').clone();
+        newEvent.attr('id', eventId);
+        newEvent.find(".event-portlet-header").text(name);
+        newEvent.find(".event-portlet-content").text(speaker);
+        newEvent.addClass("ui-widget ui-widget-content ui-helper-clearfix ui-corner-all");
+        newEvent.find(".event-portlet-header")
+            .addClass("ui-widget-header ui-corner-all")
+            .prepend("<span class='ui-icon ui-icon-minusthick event-portlet-toggle'></span>");
+        newEvent.find(".event-portlet-toggle").on("click", function() {
+            var icon = jQuery(this);
+            icon.toggleClass("ui-icon-minusthick ui-icon-plusthick");
+            icon.closest(".event-portlet").find(".event-portlet-content").toggle();
+        });
+        jQuery(".events").append(newEvent);
+    };
 
     object.moveToTimeslot = function(eventId, room, weekday, timeslot){
         object.jsonConfig["events"][eventId]["timeslot"] = {"room" : room, "weekday" : weekday, "timeslot" : timeslot};
@@ -145,8 +169,18 @@ function show(id){
     jQuery("#"+id).show();
 };
 
+function addEvent(e){
+    e.preventDefault();
+    var name = jQuery("#eventName").val().trim();
+    var speaker = jQuery("#eventSpeaker").val().trim();
+    if (name === "") {
+        return;
+    }
+    global.addEvent(name, speaker);
+    jQuery("#addEventForm")[0].reset();
+};
+
 
 jQuery(document).ready(function(){
 
 });
-
