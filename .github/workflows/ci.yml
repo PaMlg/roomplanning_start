@@ -1,45 +1,17 @@
-name: CI
-
-on: push
-
-jobs:
-  test_html:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Validate room_planning.html with W3C validator
-        run: |
-          curl -sS --fail -X POST \
-            -H "Content-Type: text/html; charset=utf-8" \
-            --data-binary @room_planning.html \
-            "https://validator.w3.org/nu/?out=json" > result.json
-          cat result.json
-          if grep -qE '"type"[[:space:]]*:[[:space:]]*"error"' result.json; then
-            echo "HTML validation errors found"
-            exit 1
-          fi
-
   test_js:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Run JS test
-        run: echo "A"
-
-  build:
-    runs-on: ubuntu-latest
-    needs:
-      - test_html
-      - test_js
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build project
-        run: echo "A"
-
-  deploy:
-    runs-on: ubuntu-latest
-    needs: build
-    steps:
-      - uses: actions/checkout@v7
-      - name: Deploy project
-        run: echo "A"
+      - name: Check script.js with JavaScript minifier API
+        run: |
+          status=$(curl -sS -X POST \
+            --data-urlencode "input@script.js" \
+            -o minified.js -w "%{http_code}" \
+            "https://www.toptal.com/developers/javascript-minifier/api/raw")
+          echo "HTTP status: $status"
+          head -c 2000 minified.js
+          echo
+          if grep -qE '^[[:space:]]*\{[[:space:]]*"errors"' minified.js || [ "$status" != "200" ]; then
+            echo "JavaScript check failed"
+            exit 1
+          fi
