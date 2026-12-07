@@ -1,5 +1,4 @@
-jobs:
-  name: CI
+name: CI
 
 on: push
 
@@ -8,17 +7,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Validate room_planning.html with W3C Validator
-        run: |
-          RESPONSE=$(curl -sS -X POST \
-            -H "Content-Type: text/html; charset=utf-8" \
-            --data-binary @room_planning.html \
-            "https://validator.w3.org/nu/?out=json")
-          echo "$RESPONSE"
-          if echo "$RESPONSE" | grep -q '"type":"error"'; then
-            echo "HTML validation errors found in room_planning.html"
-            exit 1
-          fi
+      - name: Validate room_planning.html with curl
+        run: curl -sS -X POST -H "Content-Type: text/html; charset=utf-8" --data-binary @room_planning.html "https://validator.w3.org/nu/?out=json" | tee /dev/stderr | grep -vqE '"type"[[:space:]]*:[[:space:]]*"error"'
 
   test_js:
     runs-on: ubuntu-latest
