@@ -3,13 +3,22 @@ name: CI
 on: push
 
 jobs:
-  test_html:
+    test_html:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Validate room_planning.html with curl
-        run: curl -sS -X POST -H "Content-Type: text/html; charset=utf-8" --data-binary @room_planning.html "https://validator.w3.org/nu/?out=json" | tee /dev/stderr | grep -vqE '"type"[[:space:]]*:[[:space:]]*"error"'
-
+      - name: Validate room_planning.html with W3C validator
+        run: |
+          curl -sS --fail -X POST \
+            -H "Content-Type: text/html; charset=utf-8" \
+            --data-binary @room_planning.html \
+            "https://validator.w3.org/nu/?out=json" > result.json
+          cat result.json
+          if grep -qE '"type"[[:space:]]*:[[:space:]]*"error"' result.json; then
+            echo "HTML validation errors found"
+            exit 1
+          fi
+          
   test_js:
     runs-on: ubuntu-latest
     steps:
