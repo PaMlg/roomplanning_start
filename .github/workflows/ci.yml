@@ -1,7 +1,3 @@
-name: CI
-
-on: push
-
 jobs:
   name: CI
 
