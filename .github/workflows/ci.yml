@@ -37,15 +37,35 @@ jobs:
             exit 1
           fi
 
-  build:
+   build:
     runs-on: ubuntu-latest
     needs:
       - test_html
       - test_js
     steps:
       - uses: actions/checkout@v7
-      - name: Build project
-        run: echo "A"
+      - name: Create build folder and copy files
+        run: |
+          mkdir -p build/test_data
+          cp room_planning.html build/
+          cp base.css build/
+          cp test.json build/test_data/
+      - name: Minify script.js into build folder
+        run: |
+          status=$(curl -sS -X POST \
+            --data-urlencode "input@script.js" \
+            -o build/script.js -w "%{http_code}" \
+            "https://www.toptal.com/developers/javascript-minifier/api/raw")
+          echo "HTTP status: $status"
+          if [ "$status" != "200" ]; then
+            echo "Minification failed"
+            exit 1
+          fi
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: build
+          path: build/
 
   deploy:
     runs-on: ubuntu-latest
