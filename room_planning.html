@@ -38,6 +38,17 @@
       <div class="container-fluid">
         <div class="row">
           <div class="col-lg">
+            <form id="addEventForm" class="mb-3" onsubmit="addEvent(event);">
+              <div class="form-group">
+                <label for="eventName">Name</label>
+                <input type="text" class="form-control" id="eventName" required>
+              </div>
+              <div class="form-group">
+                <label for="eventSpeaker">Referent</label>
+                <input type="text" class="form-control" id="eventSpeaker">
+              </div>
+              <button type="submit" class="btn btn-primary">Hinzufügen</button>
+            </form>
             <div class="events dropTarget"></div>
           </div>
           <div id="insertRooms"></div>
